@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfConnect - Professional Community</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0077b5;
+            --secondary: #f3f6f8;
+            --accent: #00a0dc;
+            --dark: #313335;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #006097;
+        }
+        
+        /* Animation classes */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Modal styling */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal-content {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        
+        .modal-open .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Smooth fade transitions */
+        #posts-container {
+            transition: opacity 0.3s ease;
+        }
+        
+        .loading #posts-container {
+            opacity: 0.5;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm py-3 px-4 md:px-10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl font-bold gradient-text">ProfConnect</span>
+                <div class="hidden md:flex items-center space-x-4 ml-10">
+                    <a href="#" class="text-gray-700 hover:text-blue-600 transition" id="nav-feed">
+                        <i class="fas fa-home mr-1"></i> Feed
+                    </a>
+                    <a href="#" class="text-gray-700 hover:text-blue-600 transition" id="nav-network">
+                        <i class="fas fa-user-friends mr-1"></i> Network
+                    </a>
+                    <a href="#" class="text-gray-700 hover:text-blue-600 transition" id="nav-jobs">
+                        <i class="fas fa-briefcase mr-1"></i> Jobs
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="hidden md:block px-3 py-1 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition mr-2" id="search-btn">
+                    <i class="fas fa-search"></i> <span class="ml-1">Search</span>
+                </button>
+                <button class="hidden md:block p-2 text-gray-600 hover:text-blue-600 transition relative" id="notifications-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
+                </button>
+                <div class="relative" id="user-menu">
+                    <!-- Will be populated with user avatar or login button -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow bg-gray-50 pt-6 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Left Sidebar - Profile Section -->
+            <div class="hidden md:block md:col-span-1 space-y-6" id="left-sidebar">
+                <div class="bg-white rounded-lg shadow-sm card-shadow p-4 sticky top-6">
+                <div class="bg-white rounded-lg shadow-sm card-shadow p-4 sticky top-6">
+                    <div class="flex flex-col items-center pb-4 border-b">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/9e49c136-51c2-4f11-9e04-d3d3cd757b47.png" alt="User profile picture" class="rounded-full w-20 h-20 mb-3" id="sidebar-avatar">
+                        <h3 class="font-semibold text-gray-800" id="sidebar-name">Loading...</h3>
+                        <p class="text-sm text-gray-600 text-center" id="sidebar-title">Loading...</p>
+                    </div>
+                    <div class="py-3 space-y-4">
+                        <a href="#" class="flex items-center text-gray-600 hover:text-blue-600 transition" id="sidebar-profile-link">
+                            <i class="fas fa-user-circle mr-2"></i> View Profile
+                        </a>
+                        <a href="#" class="flex items-center text-gray-600 hover:text-blue-600 transition" id="sidebar-messages-link">
+                            <i class="fas fa-envelope mr-2"></i> Messages
+                        </a>
+                        <a href="#" class="flex items-center text-gray-600 hover:text-blue-600 transition" id="sidebar-settings-link">
+                            <i class="fas fa-cog mr-2"></i> Settings
+                        </a>
+                        <button class="flex items-center text-gray-600 hover:text-blue-600 transition w-full" id="logout-btn">
+                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Content -->
+            <div class="col-span-1 md:col-span-2 space-y-6" id="main-content">
+                <!-- Welcome Section - shown when not logged in -->
+                <div class="bg-white rounded-lg shadow-sm card-shadow p-6 text-center" id="welcome-section">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">Welcome to ProfConnect</h1>
+                    <p class="text-gray-600 mb-6">Connect with professionals, share insights, and grow your network</p>
+                    <div class="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-4 justify-center">
+                        <button class="btn-primary text-white px-6 py-2 rounded-full" id="login-btn">Sign In</button>
+                        <button class="border border-blue-500 text-blue-500 px-6 py-2 rounded-full hover:bg-blue-50 transition" id="register-btn">Register</button>
+                    </div>
+                </div>
+
+                <!-- Feed Section - shown when logged in -->
+                <div class="hidden bg-white rounded-lg shadow-sm card-shadow" id="feed-section">
+                    <div class="p-4 border-b">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5bd44aa3-c55d-475e-b9f9-e76c5fcb4df7.png" alt="Current user avatar" class="rounded-full w-10 h-10" id="current-user-avatar">
+                            <button class="flex-grow bg-gray-100 text-gray-500 rounded-full py-2 px-4 text-left hover:bg-gray-200 transition" id="create-post-btn">
+                                Start a post...
+                            </button>
+                        </div>
+                    </div>
+                    <div class="divide-y min-h-[200px]" id="posts-container">
+                        <!-- Posts will be loaded here -->
+                    </div>
+                    <div class="p-4 text-center" id="loading-indicator">
+                        <div class="inline-block w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full spinner"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Connections & Suggestions -->
+            <div class="hidden md:block md:col-span-1" id="right-sidebar">
+                <div class="bg-white rounded-lg shadow-sm card-shadow p-4 sticky top-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">People you may know</h3>
+                    <div class="space-y-4" id="suggested-connections">
+                        <!-- Suggested connections will be loaded here -->
+                    </div>
+                    <button class="w-full mt-4 text-blue-600 text-sm font-medium hover:underline">
+                        See all suggestions
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm card-shadow p-4 mt-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">Recent activity</h3>
+                    <div class="space-y-3" id="network-activity">
+                        <!-- Network activity will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden" id="login-modal">
+        <div class="modal-content bg-white rounded-lg w-full max-w-md mx-4 transform -translate-y-10 opacity-0">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Sign In</h2>
+                    <button class="text-gray-400 hover:text-gray-600" id="close-login-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="login-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="login-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition">
+                        Sign In
+                    </button>
+                </form>
+                <div class="mt-4 text-center text-sm text-gray-600">
+                    Don't have an account? <button class="text-blue-600 hover:underline" id="switch-to-register">Register</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden" id="register-modal">
+        <div class="modal-content bg-white rounded-lg w-full max-w-md mx-4 transform -translate-y-10 opacity-0">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Create an Account</h2>
+                    <button class="text-gray-400 hover:text-gray-600" id="close-register-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="register-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="first-name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                            <input type="text" id="first-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="last-name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                            <input type="text" id="last-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="register-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="register-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required minlength="6">
+                    </div>
+                    <div class="mb-6">
+                        <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                        <input type="password" id="confirm-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required minlength="6">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition">
+                        Create Account
+                    </button>
+                </form>
+                <div class="mt-4 text-center text-sm text-gray-600">
+                    Already have an account? <button class="text-blue-600 hover:underline" id="switch-to-login">Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden" id="create-post-modal">
+        <div class="modal-content bg-white rounded-lg w-full max-w-2xl mx-4 transform -translate-y-10 opacity-0">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Create a Post</h2>
+                    <button class="text-gray-400 hover:text-gray-600" id="close-create-post-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="post-form">
+                    <div class="mb-4">
+                        <textarea id="post-content" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="5" placeholder="What's on your mind?" required></textarea>
+                    </div>
+                    <div class="mb-4 flex space-x-2">
+                        <button type="button" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <button type="button" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full">
+                            <i class="fas fa-video"></i>
+                        </button>
+                        <button type="button" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition" id="cancel-post-btn">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                            Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden" id="profile-modal">
+        <div class="modal-content bg-white rounded-lg w-full max-w-md mx-4 transform -translate-y-10 opacity-0 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800" id="profile-modal-name">Loading...</h2>
+                        <p class="text-gray-600 text-sm" id="profile-modal-title">Loading...</p>
+                    </div>
+                    <button class="text-gray-400 hover:text-gray-600" id="close-profile-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="flex flex-col items-center mb-6">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2fe01931-9bba-401c-9893-6c19912382bb.png" alt="Profile picture" class="rounded-full w-24 h-24 mb-4" id="profile-modal-avatar">
+                    <p class="text-gray-700 text-center" id="profile-modal-bio">No bio yet</p>
+                </div>
+                <div class="border-t pt-4">
+                    <h3 class="font-semibold text-gray-800 mb-3">Recent Activity</h3>
+                    <div id="profile-posts-container">
+                        <!-- Posts will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-xl font-bold gradient-text">ProfConnect</span>
+                    <p class="text-gray-600 text-sm mt-1">Connecting professionals worldwide</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-600 hover:text-blue-600">About</a>
+                    <a href="#" class="text-gray-600 hover:text-blue-600">Privacy</a>
+                    <a href="#" class="text-gray-600 hover:text-blue-600">Terms</a>
+                    <a href="#" class="text-gray-600 hover:text-blue-600">Help</a>
+                </div>
+            </div>
+            <div class="mt-6 text-center text-gray-500 text-sm">
+                &copy; 2023 ProfConnect. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simulated database in localStorage
+        const DB = {
+            users: JSON.parse(localStorage.getItem('profConnectUsers')) || [],
+            posts: JSON.parse(localStorage.getItem('profConnectPosts')) || [],
+            
+            saveUsers: function() {
+                localStorage.setItem('profConnectUsers', JSON.stringify(this.users));
+            },
+            
+            savePosts: function() {
+                localStorage.setItem('profConnectPosts', JSON.stringify(this.posts));
+            },
+            
+            createUser: function(user) {
+                this.users.push(user);
+                this.saveUsers();
+                return user;
+            },
+            
+            findUserByEmail: function(email) {
+                return this.users.find(u => u.email === email);
+            },
+            
+            createPost: function(post) {
+                this.posts.push(post);
+                this.savePosts();
+                return post;
+            },
+            
+            getPostsByUser: function(userId) {
+                return this.posts.filter(p => p.userId === userId).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            },
+            
+            getAllPosts: function() {
+                return this.posts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            },
+            
+            // New connections functionality
+            connections: JSON.parse(localStorage.getItem('profConnectConnections')) || [],
+            
+            saveConnections: function() {
+                localStorage.setItem('profConnectConnections', JSON.stringify(this.connections));
+            },
+            
+            getSuggestedConnections: function(userId) {
+                return this.users.filter(u => u.id !== userId && 
+                    !this.connections.some(c => (c.user1 === userId && c.user2 === u.id) || 
+                                              (c.user1 === u.id && c.user2 === userId)));
+            },
+            
+            createConnection: function(connection) {
+                this.connections.push(connection);
+                this.saveConnections();
+                return connection;
+            }
+        };
+
+        // App State
+        let currentUser = null;
+        let isLoading = false;
+
+        // DOM Elements
+        const elements = {
+            // Navigation
+            navFeed: document.getElementById('nav-feed'),
+            navNetwork: document.getElementById('nav-network'),
+            navJobs: document.getElementById('nav-jobs'),
+            searchBtn: document.getElementById('search-btn'),
+            userMenu: document.getElementById('user-menu'),
+            
+            // Auth Buttons
+            loginBtn: document.getElementById('login-btn'),
+            registerBtn: document.getElementById('register-btn'),
+            logoutBtn: document.getElementById('logout-btn'),
+            
+            // Sections
+            welcomeSection: document.getElementById('welcome-section'),
+            leftSidebar: document.getElementById('left-sidebar'),
+            feedSection: document.getElementById('feed-section'),
+            
+            // Sidebar Elements
+            sidebarAvatar: document.getElementById('sidebar-avatar'),
+            sidebarName: document.getElementById('sidebar-name'),
+            sidebarTitle: document.getElementById('sidebar-title'),
+            sidebarProfileLink: document.getElementById('sidebar-profile-link'),
+            sidebarSettingsLink: document.getElementById('sidebar-settings-link'),
+            
+            // Posts Elements
+            postsContainer: document.getElementById('posts-container'),
+            loadingIndicator: document.getElementById('loading-indicator'),
+            
+            // Create Post Elements
+            currentUserAvatar: document.getElementById('current-user-avatar'),
+            createPostBtn: document.getElementById('create-post-btn'),
+            
+            // Modals
+            loginModal: document.getElementById('login-modal'),
+            registerModal: document.getElementById('register-modal'),
+            createPostModal: document.getElementById('create-post-modal'),
+            profileModal: document.getElementById('profile-modal'),
+            
+            // Close Modal Buttons
+            closeLoginModal: document.getElementById('close-login-modal'),
+            closeRegisterModal: document.getElementById('close-register-modal'),
+            closeCreatePostModal: document.getElementById('close-create-post-modal'),
+            closeProfileModal: document.getElementById('close-profile-modal'),
+            
+            // Form Elements
+            loginForm: document.getElementById('login-form'),
+            loginEmail: document.getElementById('login-email'),
+            loginPassword: document.getElementById('login-password'),
+            
+            registerForm: document.getElementById('register-form'),
+            firstName: document.getElementById('first-name'),
+            lastName: document.getElementById('last-name'),
+            registerEmail: document.getElementById('register-email'),
+            registerPassword: document.getElementById('register-password'),
+            confirmPassword: document.getElementById('confirm-password'),
+            
+            postForm: document.getElementById('post-form'),
+            postContent: document.getElementById('post-content'),
+            cancelPostBtn: document.getElementById('cancel-post-btn'),
+            
+            // Switch Forms
+            switchToRegister: document.getElementById('switch-to-register'),
+            switchToLogin: document.getElementById('switch-to-login'),
+            
+            // Profile Modal Elements
+            profileModalName: document.getElementById('profile-modal-name'),
+            profileModalTitle: document.getElementById('profile-modal-title'),
+            profileModalAvatar: document.getElementById('profile-modal-avatar'),
+            profileModalBio: document.getElementById('profile-modal-bio'),
+            profilePostsContainer: document.getElementById('profile-posts-container')
+        };
+
+        // Helper Functions
+        function showModal(modal) {
+            document.body.style.overflow = 'hidden';
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('modal-open');
+            }, 10);
+        }
+
+        function hideModal(modal) {
+            document.body.style.overflow = 'auto';
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function showError(element, message) {
+            if (!element.parentElement.querySelector('.error-message')) {
+                const errorElement = document.createElement('div');
+                errorElement.className = 'error-message text-red-500 text-sm mt-1';
+                errorElement.textContent = message;
+                element.parentElement.appendChild(errorElement);
+            }
+        }
+
+        function clearError(element) {
+            const errorElement = element.parentElement.querySelector('.error-message');
+            if (errorElement) {
+                errorElement.remove();
+            }
+        }
+
+        function formatDate(timestamp) {
+            const now = new Date();
+            const postDate = new Date(timestamp);
+            const diffInSeconds = Math.floor((now - postDate) / 1000);
+            
+            if (diffInSeconds < 60) return 'Just now';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
+            return `${Math.floor(diffInSeconds / 86400)}d ago`;
+        }
+
+        function createConnectionElement(user) {
+            const element = document.createElement('div');
+            element.className = 'flex items-center justify-between';
+            element.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d7f40bca-7403-4a03-a455-a66634e84e59.png" 
+                         alt="${user.firstName} ${user.lastName}" class="rounded-full w-10 h-10">
+                    <div>
+                        <h4 class="font-medium text-sm">${user.firstName} ${user.lastName}</h4>
+                        <p class="text-xs text-gray-500">${user.bio || 'Professional'}</p>
+                    </div>
+                </div>
+                <button class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full 
+                              hover:bg-blue-200 transition connect-btn" data-user-id="${user.id}">
+                    Connect
+                </button>
+            `;
+            return element;
+        }
+
+        function createPostElement(post, user) {
+            const postElement = document.createElement('div');
+            postElement.className = 'p-4 hover:bg-gray-50 transition cursor-pointer';
+            
+            postElement.innerHTML = `
+                <div class="flex mb-3">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ec5b34ef-f193-43fc-8612-b628777e7fc8.png" alt="${user.firstName} ${user.lastName}'s profile picture" class="rounded-full w-10 h-10 mr-3">
+                    <div>
+                        <h4 class="font-medium text-gray-800">${user.firstName} ${user.lastName}</h4>
+                        <p class="text-xs text-gray-500">${formatDate(post.timestamp)}</p>
+                    </div>
+                </div>
+                <div class="pl-13">
+                    <p class="text-gray-800">${post.content}</p>
+                    <div class="mt-3 flex space-x-4 text-gray-500 text-sm">
+                        <div class="relative group">
+                            <button class="hover:text-blue-600 flex items-center post-like-btn" data-post-id="${post.id}">
+                                <i class="far fa-thumbs-up mr-1"></i> Like
+                            </button>
+                            <div class="absolute bottom-full left-0 mb-2 hidden group-hover:flex bg-white rounded-full shadow-lg p-1">
+                                <button class="p-1 hover:scale-125 transition" title="Like">👍</button>
+                                <button class="p-1 hover:scale-125 transition" title="Celebrate">🎉</button>
+                                <button class="p-1 hover:scale-125 transition" title="Support">❤️</button>
+                                <button class="p-1 hover:scale-125 transition" title="Interesting">🤔</button>
+                            </div>
+                        </div>
+                        <button class="hover:text-blue-600 flex items-center post-comment-btn" data-post-id="${post.id}">
+                            <i class="far fa-comment mr-1"></i> Comment
+                        </button>
+                        <button class="hover:text-blue-600 flex items-center post-share-btn" data-post-id="${post.id}">
+                            <i class="fas fa-share mr-1"></i> Share
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return postElement;
+        }
+
+        function loadFeed() {
+            if (isLoading) return;
+            
+            isLoading = true;
+            elements.feedSection.classList.add('loading');
+            elements.loadingIndicator.classList.remove('hidden');
+            elements.postsContainer.innerHTML = '';
+            // Scroll to loading indicator if posts container is not empty
+            if (elements.postsContainer.children.length > 0) {
+                elements.loadingIndicator.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            setTimeout(() => {
+                const posts = DB.getAllPosts();
+                
+                posts.forEach(post => {
+                    const user = DB.users.find(u => u.id === post.userId);
+                    if (user) {
+                        const postElement = createPostElement(post, user);
+                        elements.postsContainer.appendChild(postElement);
+                    }
+                });
+                
+                isLoading = false;
+                elements.feedSection.classList.remove('loading');
+                elements.loadingIndicator.classList.add('hidden');
+                
+                // Add event listeners to new buttons
+                document.querySelectorAll('.post-like-btn').forEach(btn => {
+                    btn.addEventListener('click', handleLikePost);
+                });
+                
+                document.querySelectorAll('.post-comment-btn').forEach(btn => {
+                    btn.addEventListener('click', handleCommentPost);
+                });
+                
+                document.querySelectorAll('.post-share-btn').forEach(btn => {
+                    btn.addEventListener('click', handleSharePost);
+                });
+            }, 1000);
+        }
+
+        function updateUI() {
+            if (currentUser) {
+                // User is logged in
+                elements.welcomeSection.classList.add('hidden');
+                elements.feedSection.classList.remove('hidden');
+                elements.leftSidebar.classList.remove('hidden');
+                
+                // Update sidebar
+                elements.sidebarAvatar.src = `https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/067ef1a4-c1a8-4683-babf-730dec22328b.png)}${currentUser.lastName.charAt(0)}`;
+                elements.sidebarName.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                elements.sidebarTitle.textContent = currentUser.bio || 'Professional';
+                
+                // Update user menu
+                elements.userMenu.innerHTML = `
+                    <button class="flex items-center space-x-1">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/459ed126-2361-4580-88ec-79726cb3c519.png" alt="User avatar" class="rounded-full w-8 h-8">
+                        <span class="hidden md:inline text-sm font-medium">Me</span>
+                    </button>
+                `;
+                
+                // Update current user avatar in post creation
+                elements.currentUserAvatar.src = `https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/311a2f95-e3a9-4d5e-b9bb-8eacf9a4268a.png)}${currentUser.lastName.charAt(0)}`;
+                
+                // Load feed
+                loadFeed();
+            } else {
+                // User is not logged in
+                elements.welcomeSection.classList.remove('hidden');
+                elements.feedSection.classList.add('hidden');
+                elements.leftSidebar.classList.add('hidden');
+                
+                elements.userMenu.innerHTML = `
+                    <button class="btn-primary text-white px-3 py-1 rounded-full text-sm" id="login-btn-small">
+                        Sign In
+                    </button>
+                `;
+                
+                // Add event listener to small login button
+                const loginBtnSmall = document.getElementById('login-btn-small');
+                if (loginBtnSmall) {
+                    loginBtnSmall.addEventListener('click', () => {
+                        showModal(elements.loginModal);
+                    });
+                }
+            }
+        }
+
+        // Event Handlers
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = elements.loginEmail.value.trim();
+            const password = elements.loginPassword.value.trim();
+            
+            // Validate inputs
+            clearError(elements.loginEmail);
+            clearError(elements.loginPassword);
+            
+            if (!email) {
+                showError(elements.loginEmail, 'Email is required');
+                return;
+            }
+            
+            if (!password) {
+                showError(elements.loginPassword, 'Password is required');
+                return;
+            }
+            
+            // Find user
+            const user = DB.findUserByEmail(email);
+            if (!user || user.password !== password) {
+                showError(elements.loginEmail, 'Invalid email or password');
+                return;
+            }
+            
+            // Login successful
+            currentUser = user;
+            hideModal(elements.loginModal);
+            
+            // Reset form
+            elements.loginForm.reset();
+            
+            // Update UI
+            updateUI();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const firstName = elements.firstName.value.trim();
+            const lastName = elements.lastName.value.trim();
+            const email = elements.registerEmail.value.trim().toLowerCase();
+            const password = elements.registerPassword.value;
+            const confirmPassword = elements.confirmPassword.value;
+            
+            // Validate inputs
+            clearError(elements.firstName);
+            clearError(elements.lastName);
+            clearError(elements.registerEmail);
+            clearError(elements.registerPassword);
+            clearError(elements.confirmPassword);
+            
+            if (!firstName) {
+                showError(elements.firstName, 'First name is required');
+                return;
+            }
+            
+            if (!lastName) {
+                showError(elements.lastName, 'Last name is required');
+                return;
+            }
+            
+            if (!email) {
+                showError(elements.registerEmail, 'Email is required');
+                return;
+            }
+            
+            if (!/^\S+@\S+\.\S+$/.test(email)) {
+                showError(elements.registerEmail, 'Invalid email format');
+                return;
+            }
+            
+            if (DB.findUserByEmail(email)) {
+                showError(elements.registerEmail, 'Email already registered');
+                return;
+            }
+            
+            if (!password) {
+                showError(elements.registerPassword, 'Password is required');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError(elements.registerPassword, 'Password must be at least 6 characters');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError(elements.confirmPassword, 'Passwords do not match');
+                return;
+            }
+            
+            // Create user
+            const user = {
+                id: Date.now().toString(),
+                firstName,
+                lastName,
+                email,
+                password,
+                bio: '',
+                joined: new Date().toISOString()
+            };
+            
+            DB.createUser(user);
+            currentUser = user;
+            hideModal(elements.registerModal);
+            
+            // Reset form
+            elements.registerForm.reset();
+            
+            // Update UI
+            updateUI();
+            
+            // Show welcome message
+            setTimeout(() => {
+                alert(`Welcome to ProfConnect, ${firstName}!`);
+            }, 500);
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            updateUI();
+        }
+
+        function handleCreatePost(e) {
+            e.preventDefault();
+            
+            const content = elements.postContent.value.trim();
+            
+            if (!content) {
+                alert('Post content cannot be empty');
+                return;
+            }
+            
+            const post = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                content,
+                timestamp: new Date().toISOString(),
+                likes: [],
+                comments: []
+            };
+            
+            DB.createPost(post);
+            hideModal(elements.createPostModal);
+            elements.postForm.reset();
+            
+            // Refresh feed
+            loadFeed();
+        }
+
+        function handleCancelPost() {
+            elements.postForm.reset();
+            hideModal(elements.createPostModal);
+        }
+
+        function handleViewProfile() {
+            if (!currentUser) return;
+            
+            // Update profile modal with current user data
+            elements.profileModalName.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            elements.profileModalTitle.textContent = currentUser.bio || 'Professional at ProfConnect';
+            elements.profileModalAvatar.src = `https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7a64cd6f-d38d-44c6-9a59-f6a5f1e39500.png)}${currentUser.lastName.charAt(0)}`;
+            elements.profileModalBio.textContent = currentUser.bio || 'No bio yet';
+            
+            // Load user posts
+            elements.profilePostsContainer.innerHTML = '';
+            const posts = DB.getPostsByUser(currentUser.id);
+            
+            if (posts.length === 0) {
+                elements.profilePostsContainer.innerHTML = `
+                    <div class="text-center py-6 text-gray-500">
+                        No posts yet
+                    </div>
+                `;
+            } else {
+                posts.forEach(post => {
+                    const postElement = createPostElement(post, currentUser);
+                    elements.profilePostsContainer.appendChild(postElement);
+                });
+            }
+            
+            showModal(elements.profileModal);
+        }
+
+        function handleLikePost() {
+            if (!currentUser) {
+                alert('Please sign in to like posts');
+                return;
+            }
+            
+            const postId = this.getAttribute('data-post-id');
+            const post = DB.posts.find(p => p.id === postId);
+            
+            if (!post) return;
+            
+            const likeIndex = post.likes.indexOf(currentUser.id);
+            
+            if (likeIndex === -1) {
+                // Add like
+                post.likes.push(currentUser.id);
+                this.innerHTML = `<i class="fas fa-thumbs-up mr-1"></i> Liked`;
+                this.classList.add('text-blue-600');
+            } else {
+                // Remove like
+                post.likes.splice(likeIndex, 1);
+                this.innerHTML = `<i class="far fa-thumbs-up mr-1"></i> Like`;
+                this.classList.remove('text-blue-600');
+            }
+            
+            DB.savePosts();
+        }
+
+        function handleCommentPost() {
+            if (!currentUser) {
+                alert('Please sign in to comment');
+                return;
+            }
+            
+            const postId = this.getAttribute('data-post-id');
+            const comment = prompt('Enter your comment:');
+            
+            if (comment && comment.trim()) {
+                const post = DB.posts.find(p => p.id === postId);
+                
+                if (post) {
+                    post.comments.push({
+                        userId: currentUser.id,
+                        content: comment.trim(),
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    DB.savePosts();
+                    alert('Comment added!');
+                }
+            }
+        }
+
+        function handleSharePost() {
+            if (!currentUser) {
+                alert('Please sign in to share posts');
+                return;
+            }
+            
+            const postId = this.getAttribute('data-post-id');
+            const post = DB.posts.find(p => p.id === postId);
+            
+            if (post) {
+                alert('Post shared to your network!');
+            }
+        }
+
+        // Initialize the App
+        function init() {
+            // Check for logged in user (simulated)
+            const userFromStorage = localStorage.getItem('profConnectCurrentUser');
+            if (userFromStorage) {
+                currentUser = JSON.parse(userFromStorage);
+            }
+            
+            // Update UI based on auth state
+            updateUI();
+            
+            // Event Listeners
+            elements.loginBtn.addEventListener('click', () => showModal(elements.loginModal));
+            elements.registerBtn.addEventListener('click', () => showModal(elements.registerModal));
+            
+            elements.loginForm.addEventListener('submit', handleLogin);
+            elements.registerForm.addEventListener('submit', handleRegister);
+            
+            elements.closeLoginModal.addEventListener('click', () => hideModal(elements.loginModal));
+            elements.closeRegisterModal.addEventListener('click', () => hideModal(elements.registerModal));
+            elements.closeCreatePostModal.addEventListener('click', () => hideModal(elements.createPostModal));
+            elements.closeProfileModal.addEventListener('click', () => hideModal(elements.profileModal));
+            
+            elements.switchToRegister.addEventListener('click', () => {
+                hideModal(elements.loginModal);
+                showModal(elements.registerModal);
+            });
+            
+            elements.switchToLogin.addEventListener('click', () => {
+                hideModal(elements.registerModal);
+                showModal(elements.loginModal);
+            });
+            
+            elements.createPostBtn.addEventListener('click', () => showModal(elements.createPostModal));
+            elements.postForm.addEventListener('submit', handleCreatePost);
+            elements.cancelPostBtn.addEventListener('click', handleCancelPost);
+            
+            elements.logoutBtn.addEventListener('click', handleLogout);
+            elements.sidebarProfileLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                handleViewProfile();
+            });
+            
+            // Add hover effect to posts container
+            elements.postsContainer.addEventListener('mouseover', (e) => {
+                if (e.target.closest('.post-like-btn')) {
+                    e.target.closest('.post-like-btn').classList.add('hover:text-blue-600');
+                }
+            });
+            
+            // Click outside modals to close
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    if (elements.loginModal.classList.contains('modal-open')) hideModal(elements.loginModal);
+                    if (elements.registerModal.classList.contains('modal-open')) hideModal(elements.registerModal);
+                    if (elements.createPostModal.classList.contains('modal-open')) hideModal(elements.createPostModal);
+                    if (elements.profileModal.classList.contains('modal-open')) hideModal(elements.profileModal);
+                }
+            });
+            
+            // Simulate initial data
+            if (DB.users.length === 0) {
+                // Create some test users
+                DB.createUser({
+                    id: '1',
+                    firstName: 'Alex',
+                    lastName: 'Johnson',
+                    email: 'alex@example.com',
+                    password: 'password123',
+                    bio: 'Tech Entrepreneur',
+                    joined: '2023-01-15T08:30:00Z'
+                });
+                
+                DB.createUser({
+                    id: '2',
+                    firstName: 'Maria',
+                    lastName: 'Garcia',
+                    email: 'maria@example.com',
+                    password: 'password123',
+                    bio: 'Marketing Specialist',
+                    joined: '2023-02-20T10:45:00Z'
+                });
+                
+                // Create some test posts
+                DB.createPost({
+                    id: '101',
+                    userId: '1',
+                    content: 'Just launched our new SaaS product! Check it out and let me know what you think.',
+                    timestamp: '2023-06-10T09:15:00Z',
+                    likes: ['2'],
+                    comments: []
+                });
+                
+                DB.createPost({
+                    id: '102',
+                    userId: '2',
+                    content: 'Looking for recommendations for great digital marketing tools. What are you all using these days?',
+                    timestamp: '2023-06-08T14:30:00Z',
+                    likes: ['1'],
+                    comments: [{
+                        userId: '1',
+                        content: 'I\'ve been using HubSpot and it\'s been great for our needs.',
+                        timestamp: '2023-06-08T15:10:00Z'
+                    }]
+                });
+            }
+        }
+
+        // Run the app
+        init();
+    </script>
+</body>
+</html>
